@@ -24,68 +24,56 @@ summary(AirPassengers)
 
 #1. Aylık Tarihler Üretme
 
-tarihler = seq(as.Date("1949-01-01"),
-               by = "month",
-               length.out = length(AirPassengers))
-head(tarihler, 3)
+# 1 Ocak 1949'dan başlayarak, AirPassengers verisinin uzunluğu
+# kadar (144 ay) aylık tarih içeren "tarihler" değişkenini üretin.
+
+
 
 #2. Veri Setini Oluşturma
 
-yolcu = data.frame(
-  Tarih = tarihler,
-  Yolcu = as.numeric(AirPassengers))
-head(yolcu, 3)
+#Yolcu veri setini oluşturun
+
 
 
 #3. Temel Çizgi grafiği
 
-ggplot(yolcu, aes(Tarih, Yolcu)) +
-  geom_line(color = "steelblue") +
-  labs(y = "Yolcu (bin)") +
-  theme_minimal()
+# Oluşturuğunuz yolcu veri seti iel Tarihlere göre yolcu 
+# sayılarının çizgi grafiğini üretin
+
 
 #4.Yatay referans çizgisi ekleme
+# Oluşturduğunuz grafiğe, y ekseninde 300 değerinden geçen
+# yatay bir referans çizgisi ekleyin.
 
-ggplot(yolcu, aes(Tarih, Yolcu)) +
-  geom_line(color = "steelblue") +
-  geom_hline(yintercept = 300, linetype = "dotted",
-             color="red")+
-  labs(y = "Yolcu (bin)") +
-  theme_minimal()
 
 
 #5. 1955 yılı sonrası gözlemleri inceleme
 
-yolcu_yeni = subset(yolcu,Tarih >= as.Date("1955-01-01"))
+# 5. 1955 yılı ve sonrasındaki gözlemleri inceleme
+# 1955-1960 dönemine ait gözlemleri seçip yolcu_yeni veri
+# çerçevesine atayın ve  x ekseni etiketleri 6 aylık aralıklarla
+# olcak şekilde bu dönemin çizgi grafiğini çizin
 
-ggplot(yolcu_yeni, aes(Tarih, Yolcu)) +
-  geom_line(color = "blue") +
-  scale_x_date(date_breaks = "6 months",
-               date_labels = "%m.%Y") +
-  theme_minimal()
+
 
 #6. Yatay ve dikey referans çizgileri ekleme
 
-ortalama = mean(yolcu$Yolcu)
-
-maksimum = max(yolcu$Yolcu)
+# a) Yolcu sayılarının ortalamasını hesaplayıp "ortalama"
+#    adlı bir değişkene atayın.
+# b) En yüksek yolcu sayısını "maksimum", bu değerin
+#    görüldüğü tarihi "maksimum_tarih" adlı değişkenlere
+#    atayın. 
+# c) Çizgi grafiğine ortalama değerden geçen mavi, kesikli
+#    (dashed) yatay bir referans çizgisi ekleyin.
+# d) En yüksek değerin görüldüğü tarihe kırmızı, noktalı
+#    (dotted) dikey bir referans çizgisi ekleyin.
+# e) x ekseninde yıllar ikişer yıl aralıkla ve yalnızca yıl
+#    olarak görünsün. (İpucu: scale_x_date())
+# f) Yorum: Yolcu sayısı ilk kez hangi yıl ortalamanın
+#    üstüne çıkmıştır? En yüksek değer hangi ayda görülmüştür?
 
 maksimum_tarih = yolcu$Tarih[which.max(yolcu$Yolcu)]
 
-ortalama
-maksimum
-maksimum_tarih
-ggplot(yolcu, aes(Tarih, Yolcu)) +
-  geom_line() +
-  geom_hline(yintercept = ortalama,
-             color = "blue",
-             linetype = "dashed") +
-  geom_vline(xintercept = maksimum_tarih,
-             color = "red",
-             linetype = "dotted") +
-  scale_x_date(date_breaks = "2 years",
-               date_labels = "%Y") +
-  theme_minimal()
 
 
 #9. Grafiğe aaçıklama ekleme
@@ -102,57 +90,20 @@ ggplot(yolcu, aes(Tarih, Yolcu)) +
 #vjust:	 Dikey hizalama
 
 
-ggplot(yolcu, aes(Tarih, Yolcu)) +
-  geom_line() +
-  geom_point(x = maksimum_tarih,
-             y = maksimum,
-             color = "red",
-             size = 3) +
-  annotate("text",
-           x = maksimum_tarih,
-           y = maksimum,
-           label = "En yüksek yolcu sayısı",
-           hjust = 1.1,
-           color = "red") +
-  theme_minimal()
 
 #10. Yıllık toplam yolcu sayısı hesaplama
-yolcu$Yil = format(yolcu$Tarih, "%Y")
+#10 Yıllık toplam yolcu sayısını hesaplaynız ve yıllık uçus
+#grafiğini çiziniz. 
 
-yillik_ucus = aggregate(Yolcu ~ Yil,
-                        data = yolcu,
-                        FUN = sum)
-
-
-
-
-ggplot(yillik_ucus, aes(Yil, Yolcu)) +
-  geom_col(fill = "steelblue") +
-  geom_line(aes(group = 1), color = "red", linewidth = 1) +
-  geom_point(color = "red", size = 2) +
-  labs(x = "Yıl",
-       y = "Toplam yolcu sayısı (bin kişi)") +
-  theme_minimal()
 
 #11. Aylık yolcu sayısındaki değişimi hesaplama
 
-yolcu$Degisim = c(NA, diff(yolcu$Yolcu))
-
-head(yolcu)
-
-ggplot(yolcu, aes(Tarih, Degisim)) +
-  geom_col(na.rm = TRUE) +
-  geom_hline(yintercept = 0,
-             color = "red") +
-  labs(x = "Tarih",
-       y = "Bir önceki aya göre değişim (bin kişi)") +
-  theme_minimal()
 
 
 #1.1958–1960 yılları arasındaki gözlemleri seçiniz.
 #2.Aylık yolcu sayılarını mavi çizgi ve siyah noktalarla gösteriniz.
 #3.Seçilen dönemdeki ortalama yolcu sayısına yeşil, 
- #kesikli bir yatay referans çizgisi ekleyiniz.
+#kesikli bir yatay referans çizgisi ekleyiniz.
 #4.En yüksek yolcu sayısının gerçekleştiği tarihe kırmızı, 
 # noktalı bir dikey referans çizgisi ekleyiniz.
 #5.X eksenindeki tarihleri üç ayda bir, ay ve yıl biçiminde gösteriniz.
@@ -161,34 +112,3 @@ ggplot(yolcu, aes(Tarih, Degisim)) +
 
 
 #ÇÖZÜM
-secili_ucus = subset(yolcu,
-                     Tarih >= as.Date("1958-01-01") &
-                       Tarih <= as.Date("1960-12-31"))
-
-ort = mean(secili_ucus$Yolcu)
-
-max_yolcu = max(secili_ucus$Yolcu)
-
-max_tarih = secili_ucus$Tarih[which.max(secili_ucus$Yolcu)]
-
-ggplot(secili_ucus, aes(Tarih, Yolcu)) +
-  geom_line(color = "blue") +
-  geom_point(color = "black") +
-  geom_hline(yintercept = ort,
-             color = "green",
-             linetype = "dashed") +
-  geom_vline(xintercept = max_tarih,
-             color = "red",
-             linetype = "dotted") +
-  annotate("text",
-           x = max_tarih,
-           y = max_yolcu,
-           label = max_yolcu,
-           vjust = -1,
-           color = "red") +
-  scale_x_date(date_breaks = "3 months",
-               date_labels = "%m.%Y") +
-  labs(title = "1958-1960 Havayolu Yolcu Sayıları",
-       x = "Tarih",
-       y = "Yolcu sayısı (bin kişi)") +
-  theme_minimal()
